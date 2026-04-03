@@ -1,0 +1,47 @@
+{
+  "_comment": "Third-EYE-AI-SOC MCP Configuration",
+  "_instructions": "Copy the 'mcpServers' section into your Claude Desktop or Cursor MCP config",
+
+  "mcpServers": {
+    "third-eye-soc": {
+      "command": "python",
+      "args": ["mcp-server/server.py"],
+      "cwd": "D:\\devOps\\AI Project\\Final CLoudy Project with Vmware\\Third-EYE-AI-SOC",
+      "env": {
+        "SOC_API_URL": "http://localhost:8000",
+        "SOC_MCP_TOKEN": "YOUR_JWT_TOKEN_HERE"
+      }
+    }
+  },
+
+  "_claude_desktop_location": {
+    "windows": "%APPDATA%\\Claude\\claude_desktop_config.json",
+    "mac": "~/Library/Application Support/Claude/claude_desktop_config.json",
+    "linux": "~/.config/claude/claude_desktop_config.json"
+  },
+
+  "_cursor_location": ".cursor/mcp.json",
+
+  "_available_tools": [
+    "soc_health",
+    "get_alerts",
+    "get_alert_detail",
+    "investigate_alert",
+    "get_incidents",
+    "create_incident",
+    "enrich_ioc",
+    "get_ueba_profiles",
+    "get_darkweb_findings",
+    "check_domain_darkweb",
+    "get_compliance_status",
+    "get_compliance_gaps",
+    "execute_soar_playbook",
+    "get_mitre_techniques",
+    "run_threat_hunt",
+    "get_agent_status",
+    "toggle_agent",
+    "soc_chat",
+    "get_llm_providers",
+    "get_dashboard_summary"
+  ]
+}

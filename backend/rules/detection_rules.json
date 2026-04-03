@@ -1,0 +1,162 @@
+{
+  "rules": [
+    {
+      "id": "rule_001",
+      "name": "Multiple Failed Login Attempts",
+      "description": "Detect brute force attacks - 5+ failed logins in 5 minutes",
+      "severity": "high",
+      "category": "authentication",
+      "mitre_technique": "T1110",
+      "condition": {
+        "event_type": "failed_login",
+        "threshold": 5,
+        "time_window_seconds": 300,
+        "group_by": "source_ip"
+      },
+      "action": "create_alert",
+      "enabled": true,
+      "tags": ["brute_force", "authentication", "credential_attack"]
+    },
+    {
+      "id": "rule_002",
+      "name": "PowerShell Encoded Command Execution",
+      "description": "Detect PowerShell with base64 encoded commands",
+      "severity": "high",
+      "category": "execution",
+      "mitre_technique": "T1059.001",
+      "condition": {
+        "event_type": "process_create",
+        "process_name": "powershell.exe",
+        "command_contains": ["-EncodedCommand", "-enc ", "-e "]
+      },
+      "action": "create_alert",
+      "enabled": true,
+      "tags": ["powershell", "obfuscation", "living_off_the_land"]
+    },
+    {
+      "id": "rule_003",
+      "name": "LSASS Memory Access",
+      "description": "Detect access to LSASS process memory - possible credential dumping",
+      "severity": "critical",
+      "category": "credential_access",
+      "mitre_technique": "T1003.001",
+      "condition": {
+        "event_type": "process_access",
+        "target_process": "lsass.exe",
+        "granted_access": ["0x1FFFFF", "0x1010", "0x410"]
+      },
+      "action": "create_alert_and_notify",
+      "enabled": true,
+      "tags": ["credential_dumping", "lsass", "mimikatz"]
+    },
+    {
+      "id": "rule_004",
+      "name": "Large Outbound Data Transfer",
+      "description": "Detect large outbound data transfers > 500MB to external IPs",
+      "severity": "high",
+      "category": "exfiltration",
+      "mitre_technique": "T1048",
+      "condition": {
+        "event_type": "network_flow",
+        "direction": "outbound",
+        "bytes_sent_threshold": 524288000,
+        "destination": "external"
+      },
+      "action": "create_alert",
+      "enabled": true,
+      "tags": ["data_exfiltration", "network", "dlp"]
+    },
+    {
+      "id": "rule_005",
+      "name": "Ransomware File Extension Activity",
+      "description": "Detect rapid creation of files with ransomware extensions",
+      "severity": "critical",
+      "category": "impact",
+      "mitre_technique": "T1486",
+      "condition": {
+        "event_type": "file_create",
+        "extensions": [".locked", ".encrypted", ".enc", ".crypt", ".crypto", ".pay2decrypt", ".wncry"],
+        "threshold": 10,
+        "time_window_seconds": 60
+      },
+      "action": "create_alert_isolate_host",
+      "enabled": true,
+      "tags": ["ransomware", "encryption", "critical"]
+    },
+    {
+      "id": "rule_006",
+      "name": "Suspicious Scheduled Task Creation",
+      "description": "Detect creation of scheduled tasks by non-admin users",
+      "severity": "medium",
+      "category": "persistence",
+      "mitre_technique": "T1053.005",
+      "condition": {
+        "event_type": "scheduled_task_create",
+        "user_type": "non_admin"
+      },
+      "action": "create_alert",
+      "enabled": true,
+      "tags": ["persistence", "scheduled_task"]
+    },
+    {
+      "id": "rule_007",
+      "name": "Lateral Movement via PsExec",
+      "description": "Detect PsExec service installation on remote systems",
+      "severity": "high",
+      "category": "lateral_movement",
+      "mitre_technique": "T1570",
+      "condition": {
+        "event_type": "service_install",
+        "service_name_contains": ["PSEXESVC", "psexec"]
+      },
+      "action": "create_alert",
+      "enabled": true,
+      "tags": ["lateral_movement", "psexec", "smb"]
+    },
+    {
+      "id": "rule_008",
+      "name": "DNS Query to Known Malicious Domain",
+      "description": "Alert when host queries a domain on threat intel blocklist",
+      "severity": "critical",
+      "category": "command_and_control",
+      "mitre_technique": "T1071.004",
+      "condition": {
+        "event_type": "dns_query",
+        "domain_in_blocklist": true
+      },
+      "action": "create_alert_block_domain",
+      "enabled": true,
+      "tags": ["c2", "dns", "threat_intel"]
+    },
+    {
+      "id": "rule_009",
+      "name": "Impossible Travel Detection",
+      "description": "Detect user logins from geographically impossible locations",
+      "severity": "high",
+      "category": "account_compromise",
+      "mitre_technique": "T1078",
+      "condition": {
+        "event_type": "user_login",
+        "geo_distance_km_per_hour_threshold": 900
+      },
+      "action": "create_alert",
+      "enabled": true,
+      "tags": ["impossible_travel", "account_compromise", "ueba"]
+    },
+    {
+      "id": "rule_010",
+      "name": "New Admin Account Created",
+      "description": "Alert when a new privileged/admin account is created",
+      "severity": "medium",
+      "category": "persistence",
+      "mitre_technique": "T1136",
+      "condition": {
+        "event_type": "account_create",
+        "groups": ["Administrators", "Domain Admins", "Enterprise Admins"]
+      },
+      "action": "create_alert",
+      "enabled": true,
+      "tags": ["account_creation", "privilege", "persistence"]
+    }
+  ]
+}
